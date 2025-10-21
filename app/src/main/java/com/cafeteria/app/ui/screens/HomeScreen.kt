@@ -10,6 +10,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,7 +26,6 @@ import coil.compose.AsyncImage
 import com.cafeteria.app.data.model.Product
 import com.cafeteria.app.viewmodel.ProductUiState
 import com.cafeteria.app.viewmodel.ProductViewModel
-import androidx.compose.material.icons.filled.Place
 
 /**
  * Tela principal que exibe a lista de produtos
@@ -33,7 +34,8 @@ import androidx.compose.material.icons.filled.Place
 @Composable
 fun HomeScreen(
     onNavigateToCart: () -> Unit,
-    onNavigateToRegions: () -> Unit,  // ✅ NOVO
+    onNavigateToRegions: () -> Unit,
+    onNavigateToReviews: () -> Unit,
     viewModel: ProductViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,11 +60,23 @@ fun HomeScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToRegions) {  // ✅ NOVO
-                        Icon(Icons.Default.Place, contentDescription = "Regiões")
+                    IconButton(onClick = onNavigateToReviews) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = "Avaliações"
+                        )
+                    }
+                    IconButton(onClick = onNavigateToRegions) {
+                        Icon(
+                            imageVector = Icons.Default.Place,
+                            contentDescription = "Regiões"
+                        )
                     }
                     IconButton(onClick = onNavigateToCart) {
-                        Icon(Icons.Default.ShoppingCart, contentDescription = "Carrinho")
+                        Icon(
+                            imageVector = Icons.Default.ShoppingCart,
+                            contentDescription = "Carrinho"
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -139,7 +153,7 @@ fun ErrorScreen(
             modifier = Modifier.padding(32.dp)
         ) {
             Text(
-                text = "😔 Ops!",
+                text = "😕 Ops!",
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(
