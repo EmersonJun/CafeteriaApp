@@ -1,11 +1,14 @@
 package com.cafeteria.app.ui.screens
 
+import com.cafeteria.app.R
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -18,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -27,12 +31,15 @@ import com.cafeteria.app.data.model.Product
 import com.cafeteria.app.viewmodel.ProductUiState
 import com.cafeteria.app.viewmodel.ProductViewModel
 
+
+
 /**
  * Tela principal que exibe a lista de produtos
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    onNavigateToHome: () -> Unit, // ✅ adicionamos isso
     onNavigateToCart: () -> Unit,
     onNavigateToRegions: () -> Unit,
     onNavigateToReviews: () -> Unit,
@@ -54,12 +61,17 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        "☕ Cafeteria Delícia",
-                        style = MaterialTheme.typography.headlineLarge
+                    Image(
+                        painter = painterResource(id = R.drawable.coffee),
+                        contentDescription = "Logo Cafeteria",
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .clickable { onNavigateToHome() },
+                        contentScale = ContentScale.Crop
                     )
                 },
-                actions = {
+                        actions = {
                     IconButton(onClick = onNavigateToReviews) {
                         Icon(
                             imageVector = Icons.Default.Star,

@@ -12,7 +12,7 @@ data class Review(
     val comment: String,
     val timestamp: Long = System.currentTimeMillis(),
     val brewMethod: String = "",
-    val favorite: Boolean = false
+    val favorite: Boolean = false  // ✅ CORRIGIDO: estava "falsea"
 ) {
     fun getFormattedDate(): String {
         val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())

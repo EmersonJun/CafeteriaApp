@@ -1,8 +1,13 @@
 package com.cafeteria.app.network
 
+import android.content.Context
+import com.cafeteria.app.data.local.CartDataStore
+import com.cafeteria.app.data.local.RegionDataStore
+import com.cafeteria.app.data.local.ReviewDataStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -12,11 +17,14 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 /**
- * Módulo Hilt para prover as dependências de rede
+ * Módulo Hilt COMPLETO - Com TODOS os DataStores
+ * SUBSTITUIR: app/src/main/java/com/cafeteria/app/network/NetworkModule.kt
  */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+
+    // ========== REDE ==========
 
     @Provides
     @Singleton
@@ -48,5 +56,31 @@ object NetworkModule {
     @Singleton
     fun provideApiService(retrofit: Retrofit): ApiService {
         return retrofit.create(ApiService::class.java)
+    }
+
+    // ========== DATASTORE (TODOS!) ==========
+
+    @Provides
+    @Singleton
+    fun provideCartDataStore(
+        @ApplicationContext context: Context
+    ): CartDataStore {
+        return CartDataStore(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRegionDataStore(
+        @ApplicationContext context: Context
+    ): RegionDataStore {
+        return RegionDataStore(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideReviewDataStore(
+        @ApplicationContext context: Context
+    ): ReviewDataStore {
+        return ReviewDataStore(context)
     }
 }

@@ -1,23 +1,76 @@
 package com.cafeteria.app.data.repository
 
+import android.util.Log
+import com.cafeteria.app.data.local.RegionDataStore
 import com.cafeteria.app.data.model.Region
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class RegionRepository @Inject constructor() {
+class RegionRepository @Inject constructor(
+    private val regionDataStore: RegionDataStore
+) {
+    private val TAG = "RegionRepository"
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var nextId = 6
 
-    private val _regions = MutableStateFlow<List<Region>>(getInitialRegions())
+    private val _regions = MutableStateFlow<List<Region>>(emptyList())
     val regions: StateFlow<List<Region>> = _regions.asStateFlow()
+
+    init {
+        scope.launch {
+            try {
+                regionDataStore.getRegions().collect { saved ->
+                    Log.d(TAG, "📦 CARREGOU: ${saved.size} regiões")
+                    if (saved.isNotEmpty()) {
+                        _regions.value = saved
+                    } else {
+                        Log.d(TAG, "🆕 Carregando dados iniciais...")
+                        _regions.value = getInitialRegions()
+                        persist()
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ Erro ao carregar: ${e.message}")
+            }
+        }
+
+        scope.launch {
+            try {
+                nextId = regionDataStore.getNextId().first()
+                Log.d(TAG, "🔢 Próximo ID: $nextId")
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ Erro ao carregar ID: ${e.message}")
+            }
+        }
+    }
+
+    private fun persist() {
+        scope.launch {
+            try {
+                regionDataStore.saveRegions(_regions.value)
+                regionDataStore.saveNextId(nextId)
+                Log.d(TAG, "✅ SALVOU: ${_regions.value.size} regiões")
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ ERRO AO SALVAR: ${e.message}")
+            }
+        }
+    }
 
     fun createRegion(region: Region): Region {
         val newRegion = region.copy(id = nextId++)
         _regions.value = _regions.value + newRegion
+        persist()
+        Log.d(TAG, "➕ Região criada: ${newRegion.name}")
         return newRegion
     }
 
@@ -25,10 +78,14 @@ class RegionRepository @Inject constructor() {
         _regions.value = _regions.value.map {
             if (it.id == region.id) region else it
         }
+        persist()
+        Log.d(TAG, "✏️ Região atualizada: ${region.name}")
     }
 
     fun deleteRegion(regionId: Int) {
         _regions.value = _regions.value.filter { it.id != regionId }
+        persist()
+        Log.d(TAG, "🗑️ Região deletada: ID $regionId")
     }
 
     fun getRegionById(regionId: Int): Region? {
